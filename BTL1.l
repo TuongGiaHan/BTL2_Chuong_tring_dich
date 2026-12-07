@@ -2,6 +2,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "BTL1.h"
 #include "BTL1.tab.h"
+#include "diag.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,6 +41,7 @@ static void lexical_error(int line, int column, const char *message) {
     ++lexical_error_count;
     fprintf(stderr, "Lexical error at line %d, column %d: %s\n",
             line, column, message);
+    diag_add("LEX", line, "%s", message);
 }
 
 #define YY_USER_ACTION update_token_location(yytext, yyleng);
@@ -147,6 +149,12 @@ STRING   \"([^\"\\\r\n]|\\.)*\"
                                   return 0;
                               }
 
+[\x80-\xFF]+                {
+                                  lexical_error(yylloc.first_line, yylloc.first_column,
+                                                "invalid non-ASCII character");
+                                  return LEX_ERROR;
+                              }
+                              
 .                            {
                                   char message[96];
                                   snprintf(message, sizeof(message),
