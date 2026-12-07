@@ -1,0 +1,32 @@
+# Three-Address Code (TAC) - Quadruple-based
+# Internal variable IDs and types (same-name variables have distinct IDs):
+# v1 : x (int)
+# v2 : x (bool)
+# v3 : i (int)
+# Quadruple convention: (op, arg1, arg2, result); result types are retained internally.
+  v1 = 0
+  v2 = 1
+  print 1
+  t0 = 1
+  ifFalse 1 goto L0
+  v1 = 1
+  goto L1
+L0:
+  v1 = 2
+L1:
+L2:
+  t1 = v1 + 1
+  v1 = t1
+  t2 = v1 < 4
+  if t2 goto L2
+L3:
+  v3 = 0
+L4:
+  t3 = v3 < 3
+  ifFalse t3 goto L5
+  print v3
+  t4 = v3 + 1
+  v3 = t4
+  goto L4
+L5:
+  print v1
