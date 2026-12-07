@@ -158,7 +158,7 @@ Khi TAC gán một hằng số cho biến hoặc temporary, optimizer ghi nhận
 
 ### 7.3 Xem kết quả trước và sau
 
-Mỗi lần biên dịch thành công, compiler lưu TAC trước tối ưu vào file `.tac.before` và TAC sau tối ưu vào file `.tac`. File `.j` được sinh từ TAC sau tối ưu. Có thể dùng hai file TAC này làm minh họa trước/sau trong báo cáo.
+Mỗi lần biên dịch thành công, compiler lưu TAC trước tối ưu vào file `.tac` và TAC sau tối ưu vào file `.opt.tac`. File `.j` được sinh từ TAC sau tối ưu và file `.class` . Có file `.log` để xem lỗi.
 
 ## 8. Cấu trúc thư mục chính
 
@@ -166,6 +166,7 @@ Mỗi lần biên dịch thành công, compiler lưu TAC trước tối ưu vào
 - `BTL1.h`, `BTL1.c`: cấu trúc AST và các hàm AST.
 - `semantic.c`, `semantic.h`: phân tích ngữ nghĩa và bảng ký hiệu.
 - `tac.c`, `tac.h`: sinh và xuất TAC.
+- `diag.c`, `diag.h`: lưu lại lỗi cho vào file.log
 - `optimize.c`, `optimize.h`: tối ưu TAC cơ bản cho Yêu cầu 4.
 - `jasmin.c`, `jasmin.h`: dịch TAC sang Jasmin.
 - `tests/`: chương trình kiểm thử và kiểm thử đơn vị.
