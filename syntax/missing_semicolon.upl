@@ -1,4 +1,0 @@
-begin
-  int x
-  print(x);
-end
