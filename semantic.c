@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "semantic.h"
+#include "diag.h"
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -45,15 +46,16 @@ static const char *type_name(ValueType type) {
 }
 
 static void report_error(const ASTNode *node, const char *format, ...) {
+    char message[512];
     va_list args;
+    int line = node && node->line>0?node->line:1;
+    int column = node && node->column>0?node->column:1;
     ++semantic_error_count;
-    fprintf(stderr, "Semantic error at line %d, column %d: ",
-            node && node->line > 0 ? node->line : 1,
-            node && node->column > 0 ? node->column : 1);
     va_start(args, format);
-    vfprintf(stderr, format, args);
+    vsnprintf(message, sizeof(message), format, args);
     va_end(args);
-    fputc('\n', stderr);
+    fprintf(stderr, "Semantic error at line %d, column %d: %s\n", line, column, message);
+    diag_add("SEM", line, "%s", message);
 }
 
 static void free_symbol_list(Symbol *symbol) {
@@ -381,4 +383,31 @@ void semantic_print_symbol_table(void) {
                    symbol->declaration_column);
         }
     }
+}
+
+static int compare_symbol_ids(const void *a, const void *b) {
+    const Symbol *x = *(const Symbol *const *)a, *y = *(const Symbol *const *)b;
+    return x->id - y->id;
+}
+
+/* Symbol table as a JSON array (ordered by id); kept even when semantic analysis failed. */
+void semantic_write_symbols_json(FILE *out) {
+    size_t count = 0, n = 0;
+    for (ScopeRecord *r = scope_records; r; r = r->next)
+        for (Symbol *sy = r->scope->symbols; sy; sy = sy->next) ++count;
+    if (count == 0) { fputs("[]", out); return; }
+    Symbol **all = (Symbol **)malloc(count * sizeof(*all));
+    if (!all) { fputs("[]", out); return; }
+    for (ScopeRecord *r = scope_records; r; r = r->next)
+        for (Symbol *sy = r->scope->symbols; sy; sy = sy->next) all[n++] = sy;
+    qsort(all, n, sizeof(*all), compare_symbol_ids);
+    fputs("[", out);
+    for (size_t i = 0; i < n; ++i) {
+        fprintf(out, "%s\n    {\"id\": \"v%d\", \"name\": ", i ? "," : "", all[i]->id);
+        json_write_string(out, all[i]->name);
+        fprintf(out, ", \"type\": \"%s\", \"scope\": \"S%d\", \"line\": %d}",
+                type_name(all[i]->type), all[i]->scope_id, all[i]->declaration_line);
+    }
+    fputs("\n  ]", out);
+    free(all);
 }

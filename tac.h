@@ -27,6 +27,7 @@ typedef struct {
     TACSymbol *symbols_tail;
     int next_temp;
     int next_label;
+    int error_count;
 } TACProgram;
 
 void tac_init(TACProgram *program);
@@ -34,5 +35,6 @@ void tac_free(TACProgram *program);
 int tac_generate(ASTNode *root, TACProgram *program);
 void tac_print(const TACProgram *program, FILE *out);
 int tac_export(const TACProgram *program, const char *path);
+void tac_write_json(const TACProgram *program, FILE *out);
 
 #endif

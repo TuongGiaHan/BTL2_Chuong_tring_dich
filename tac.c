@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include "diag.h"
 
 static char *fmt(const char *format, ...) {
     va_list args;
@@ -36,7 +37,7 @@ static void emit(TACProgram *p, const char *op, const char *a1,
     p->tail = i;
 }
 
-static char *new_temp(TACProgram *p) { return fmt("t%d", p->next_temp++); }
+static char *new_temp(TACProgram *p) { return fmt("t%d", ++p->next_temp); }
 static char *new_label(TACProgram *p) { return fmt("L%d", p->next_label++); }
 static char *var_name(int id) { return id > 0 ? fmt("v%d", id) : NULL; }
 
@@ -99,6 +100,10 @@ static char *gen_expr(ASTNode *n, TACProgram *p) {
             char *right = gen_expr(n->right, p);
             char *temp = new_temp(p);
             if (!left || !right || !temp) {
+                if (!p->error_count) {
+                     diag_add("TAC", n->line, "cannot generate operands of '%s'", n->op_or_name ? n->op_or_name : "?");
+                      ++p->error_count;
+                    }
                 free(left); free(right); free(temp); return NULL;
             }
             emit(p, n->op_or_name ? n->op_or_name : "?", left, right, temp);
@@ -108,6 +113,8 @@ static char *gen_expr(ASTNode *n, TACProgram *p) {
         }
         default:
             fprintf(stderr, "TAC error at %d:%d: invalid expression node.\n", n->line, n->column);
+            diag_add("TAC", n->line, "invalid expression node %d", (int)n->type);
+            ++p->error_count;
             return NULL;
     }
 }
@@ -188,6 +195,8 @@ static void gen_stmt(ASTNode *n, TACProgram *p) {
         default:
             fprintf(stderr, "TAC error at %d:%d: unsupported statement node %d.\n",
                     n->line, n->column, (int)n->type);
+            diag_add("TAC", n->line, "unsupported statement node %d", (int)n->type);
+            ++p->error_count;
             break;
     }
 }
@@ -196,7 +205,7 @@ int tac_generate(ASTNode *root, TACProgram *p) {
     if (!root || !p) return 0;
     tac_init(p);
     gen_stmt(root, p);
-    return 1;
+    return p->error_count == 0;
 }
 
 void tac_print(const TACProgram *p, FILE *out) {
@@ -238,4 +247,36 @@ void tac_free(TACProgram *p) {
     TACSymbol *s = p->symbols;
     while (s) { TACSymbol *next = s->next; free(s->source_name); free(s); s = next; }
     memset(p, 0, sizeof(*p));
+}
+
+static const char *json_op_name(const char *op) {
+    static const char *const map[][2] = {
+        {"=", "ASSIGN"}, {"+", "ADD"}, {"-", "SUB"}, {"*", "MUL"}, {"/", "DIV"}, {"%", "MOD"},
+        {"<", "LT"}, {"<=", "LE"}, {">", "GT"}, {">=", "GE"}, {"==", "EQ"}, {"!=", "NE"},
+        {"label", "LABEL"}, {"goto", "GOTO"}, {"if", "IF"}, {"ifFalse", "IFFALSE"}, {"print", "PRINT"}};
+    for (size_t k = 0; k < sizeof(map) / sizeof(map[0]); ++k)
+        if (op && !strcmp(op, map[k][0])) return map[k][1];
+    return op ? op : "?";
+}
+
+/* Integer literals become JSON numbers; names, labels and quoted strings become JSON strings. */
+static void json_operand(FILE *out, const char *s) {
+    if (!s) { fputs("null", out); return; }
+    const char *p = s + (*s == '-');
+    int digits = *p != '\0';
+    for (const char *q = p; *q; ++q) if (*q < '0' || *q > '9') digits = 0;
+    if (digits) fputs(s, out); else json_write_string(out, s);
+}
+
+void tac_write_json(const TACProgram *p, FILE *out) {
+    if (!p || !p->head) { fputs("[]", out); return; }
+    fputs("[", out);
+    for (const TACInstruction *i = p->head; i; i = i->next) {
+        fputs(i == p->head ? "\n    [" : ",\n    [", out);
+        json_write_string(out, json_op_name(i->op)); fputs(", ", out);
+        json_operand(out, i->arg1); fputs(", ", out);
+        json_operand(out, i->arg2); fputs(", ", out);
+        json_operand(out, i->result); fputs("]", out);
+    }
+    fputs("\n  ]", out);
 }
