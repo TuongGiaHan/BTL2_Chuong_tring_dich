@@ -1,0 +1,38 @@
+{
+  "source": "tac_features.upl",
+  "status": "success",
+  "errors": [],
+  "symbols": [
+    {"id": "v1", "name": "x", "type": "int", "scope": "S0", "line": 2},
+    {"id": "v2", "name": "x", "type": "bool", "scope": "S1", "line": 3},
+    {"id": "v3", "name": "i", "type": "int", "scope": "S2", "line": 6}
+  ],
+  "tac": [
+    ["ASSIGN", 0, null, "v1"],
+    ["ASSIGN", 1, null, "v2"],
+    ["PRINT", "v2", null, null],
+    ["EQ", "v1", 0, "t1"],
+    ["IFFALSE", "t1", null, "L0"],
+    ["ASSIGN", 1, null, "v1"],
+    ["GOTO", null, null, "L1"],
+    ["LABEL", null, null, "L0"],
+    ["ASSIGN", 2, null, "v1"],
+    ["LABEL", null, null, "L1"],
+    ["LABEL", null, null, "L2"],
+    ["ADD", "v1", 1, "t2"],
+    ["ASSIGN", "t2", null, "v1"],
+    ["LT", "v1", 4, "t3"],
+    ["IF", "t3", null, "L2"],
+    ["LABEL", null, null, "L3"],
+    ["ASSIGN", 0, null, "v3"],
+    ["LABEL", null, null, "L4"],
+    ["LT", "v3", 3, "t4"],
+    ["IFFALSE", "t4", null, "L5"],
+    ["PRINT", "v3", null, null],
+    ["ADD", "v3", 1, "t5"],
+    ["ASSIGN", "t5", null, "v3"],
+    ["GOTO", null, null, "L4"],
+    ["LABEL", null, null, "L5"],
+    ["PRINT", "v1", null, null]
+  ]
+}
