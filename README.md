@@ -117,18 +117,16 @@ TAC được lưu nội bộ dưới dạng danh sách quadruple tương đươn
 
 Các cấu trúc được hỗ trợ gồm biểu thức số học và so sánh, phép gán, `print`, `if/else`, `do-while` và `for`. TAC có thể được xuất ra file văn bản và được dùng làm đầu vào cho backend Jasmin.
 
-## 6. Sinh Java bytecode qua Jasmin 
+## 6. Sinh Java bytecode qua Jasmin
+Compiler dịch TAC đã tối ưu sang mã hợp ngữ Jasmin (`<tên_file>.j`), không sinh mã nguồn Java và không gọi `javac` để thay thế bước dịch TAC. Backend trích xuất tên lớp Java từ tên tệp đầu vào (bỏ phần mở rộng `.upl`, ví dụ `tac_features.upl` sinh ra `.class public tac_features`) với phương thức `public static main(String[])`, ánh xạ biến và temporary sang các JVM local-variable slot, khởi tạo giá trị mặc định cho biến cục bộ, đồng thời phát sinh lệnh tải/lưu, số học, so sánh, nhảy và in[cite: 18].
 
-Compiler dịch TAC thành mã Jasmin (`.j`), không sinh mã nguồn Java và không gọi `javac` để thay thế bước dịch TAC. Backend tạo lớp `UPLProgram` có phương thức `public static main(String[])`, ánh xạ biến và temporary sang các JVM local-variable slot, đồng thời phát sinh lệnh tải/lưu, số học, so sánh, nhảy và in.
+Ngay sau khi tạo tệp `.j`, trình biên dịch tự động gọi trình lắp ráp `jasmin` để biên dịch thành tệp `<tên_file>.class` đặt trong **cùng thư mục với tệp nguồn** (có thể chỉ định đường dẫn công cụ khác qua biến môi trường `UPL_JASMIN`; nếu lắp ráp thất bại, lỗi mã `JVM` sẽ được ghi vào `.log`)[cite: 18].
 
-Lắp ráp và chạy chương trình:
+Chạy chương trình sau khi biên dịch:
 
 ```bash
-make assemble SOURCE=tests/tac/tac_features.upl
-java UPLProgram
-```
-
-Lệnh `assemble` sử dụng Jasmin để tạo `UPLProgram.class` tại thư mục hiện hành. Nếu muốn lắp ráp file `.j` khác, chạy `jasmin -d . path/to/file.j`.
+./upl_compiler tests/tac/tac_features.upl
+java -cp tests/tac tac_features
 
 ## 7. Tối ưu TAC cơ bản
 
