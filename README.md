@@ -2,7 +2,45 @@
 
 Dự án tiếp tục phát triển trình biên dịch UPL từ BTL1. Trong dự án bao gồm phân tích ngữ nghĩa, sinh mã trung gian Three-Address Code, sinh mã Jasmin để lắp ráp thành Java bytecode, và một bước tối ưu TAC cơ bản.
 
-## 1. Môi trường
+## 1. Cấu trúc thư mục
+
+```text
+BTL2_work/
+├── BTL1.l                  # Lexer (Flex): token, vị trí dòng/cột, lỗi từ vựng
+├── BTL1.y                  # Parser (Bison): văn phạm, dựng AST, hàm main điều phối
+├── BTL1.h / BTL1.c         # Cấu trúc ASTNode; tạo, in, giải phóng AST
+├── semantic.h / .c         # Bảng ký hiệu, kiểm tra ngữ nghĩa
+├── tac.h / .c              # Sinh và xuất TAC (quadruple)
+├── optimize.h / .c         # Lan truyền và gấp hằng số trên TAC
+├── jasmin.h / .c           # Dịch TAC sang Jasmin (.j)
+├── Makefile                # build, test, assemble
+├── README.md
+├── UPLProgram.class        # file .class mẫu (sinh bởi Jasmin)
+└── tests/
+    ├── lexical/            # lỗi từ vựng
+    │   ├── invalid_character.upl
+    │   ├── unterminated_comment.upl
+    │   └── unterminated_string.upl
+    ├── syntax/
+    │   └── missing_semicolon.upl
+    ├── semantic/
+    │   ├── multiple_semantic_errors.upl
+    │   ├── valid_nested_scope.upl          # + .tac.before, .tac, .j mẫu
+    │   ├── test_semantic.c                 # unit test ngữ nghĩa
+    │   └── README.md
+    ├── tac/
+    │   ├── tac_features.upl                # + .tac.before, .tac, .j mẫu
+    │   └── test_tac.c                      # unit test TAC + tối ưu
+    ├── jasmin/
+    │   └── test_jasmin.c                   # unit test backend Jasmin
+    ├── extra_test/                         # test bổ sung (test1–test4.upl)
+```
+
+Các file sinh ra khi build (`BTL1.tab.c`, `BTL1.tab.h`, `lex.yy.c`, `upl_compiler`, `semantic_test`, `tac_test`, `jasmin_test`) không nằm trong cây trên; chạy `make clean` để xoá chúng.
+
+Với mỗi chương trình `x.upl`, compiler tạo thêm: `x.upl.tac.before` (TAC trước tối ưu), `x.upl.tac` (TAC sau tối ưu) và `x.upl.j` (mã Jasmin).
+
+## 2. Môi trường, build/chạy
 
 Thực hiện các lệnh trong Ubuntu/WSL, tại thư mục chứa `Makefile`. Các công cụ được chạy trong terminal Ubuntu.
 
@@ -21,7 +59,7 @@ java -version
 jasmin -help
 ```
 
-## 2. Build và chạy
+Để build và chạy, ta dùng:
 
 ```bash
 make clean
