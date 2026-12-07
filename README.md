@@ -33,7 +33,7 @@ BTL2_work/
     │   └── test_tac.c                      # unit test TAC + tối ưu
     ├── jasmin/
     │   └── test_jasmin.c                   # unit test backend Jasmin
-    ├── extra_test/                         # test bổ sung (test1–test4.upl)
+    └── extra_test/                         # test bổ sung (test1–test4.upl)
 ```
 
 Các file sinh ra khi build (`BTL1.tab.c`, `BTL1.tab.h`, `lex.yy.c`, `upl_compiler`, `semantic_test`, `tac_test`, `jasmin_test`) không nằm trong cây trên; chạy `make clean` để xoá chúng.
