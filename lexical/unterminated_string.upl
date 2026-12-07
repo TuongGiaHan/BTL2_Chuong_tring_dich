@@ -1,3 +1,0 @@
-begin
-  string text = "this string is not closed;
-end
