@@ -1,0 +1,6 @@
+begin
+  int x;
+  int x = missing;
+  x = true;
+  if (x) then print(x);
+end
