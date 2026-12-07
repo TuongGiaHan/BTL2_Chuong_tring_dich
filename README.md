@@ -11,6 +11,7 @@ BTL2_work/
 ├── BTL1.h / BTL1.c         # Cấu trúc ASTNode; tạo, in, giải phóng AST
 ├── semantic.h / .c         # Bảng ký hiệu, kiểm tra ngữ nghĩa
 ├── tac.h / .c              # Sinh và xuất TAC (quadruple)
+├── diag.h / .c
 ├── optimize.h / .c         # Lan truyền và gấp hằng số trên TAC
 ├── jasmin.h / .c           # Dịch TAC sang Jasmin (.j)
 ├── Makefile                # build, test, assemble
@@ -75,9 +76,10 @@ Biên dịch một chương trình UPL:
 
 Nếu thành công, compiler tạo các file:
 
-- `tests/tac/tac_features.upl.tac.before`: TAC nguyên bản, trước tối ưu.
-- `tests/tac/tac_features.upl.tac`: TAC sau tối ưu.
-- `tests/tac/tac_features.upl.j`: mã Jasmin được sinh từ TAC đã tối ưu.
+- `tests/tac/tac_features.tac`: TAC nguyên bản, trước tối ưu.
+- `tests/tac/tac_features.opt.tac`: TAC sau tối ưu.
+- `tests/tac/tac_features.j`: mã Jasmin được sinh từ TAC đã tối ưu.
+- `tests/tac/tac_features.class`
 
 ## 3. Kiểm thử
 
